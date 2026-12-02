@@ -75,8 +75,8 @@ jobs:
 
       - name: Every figure source has a committed SVG
         run: |
-          for f in docs/figures/src/*.tex; do
-            git ls-files --error-unmatch "docs/figures/$(basename "$f" .tex).svg"
+          for f in docs/figures/src/*.tex docs/figures/src/*.mmd; do
+            git ls-files --error-unmatch "docs/figures/$(basename "${f%.*}").svg"
           done
 
       - name: Install dependencies
@@ -85,6 +85,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-pictures lmodern poppler-utils
 
       # Compiles only: the SVG bytes depend on the TeX and poppler versions,
-      # so they are not diffed against the tree.
-      - name: Every figure source compiles
-        run: bash ./scripts/build_figures.sh
+      # so they are not diffed against the tree. The Mermaid sources need a
+      # browser to render, so CI checks only that their SVGs are committed.
+      - name: Every TikZ source compiles
+        run: |
+          for f in docs/figures/src/*.tex; do
+            bash ./scripts/build_figures.sh "$(basename "$f" .tex)"
+          done

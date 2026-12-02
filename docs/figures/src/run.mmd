@@ -1,0 +1,12 @@
+flowchart TD
+    S(["run()"]) --> H{{"homing?"}}
+    H -- yes --> HM["homing step"]
+    H -- no --> ST{{"stalled?"}}
+    ST -- yes --> X1["stay braked"]
+    ST -- no --> EN{{"endstop ahead?"}}
+    EN -- yes --> X2["brake, r = y"]
+    EN -- no --> DB{{"|e| < a ?"}}
+    DB -- yes --> X3["v = 0"]
+    DB -- no --> P["PID and shaping"]
+    P --> MW["motorWrite(v), stall watch"]
+    X3 --> MW

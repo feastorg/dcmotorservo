@@ -23,11 +23,16 @@ The symbols used throughout:
 $\operatorname{sat}_X(z)$ clamps $z$ to $[-X, X]$, and
 $\operatorname{clamp}(z, lo, hi)$ clamps it to $[lo, hi]$.
 
+In the block diagrams $G(s)$ is the driver, motor and encoder together, from
+the drive to the count, and $z^{-1}$ is a delay of one sample. A small graph
+in a block is a nonlinearity, its parameter written underneath, and a dashed
+line is a condition that switches something rather than a signal.
+
 ## Position loop
 
 `DCMotorServo::run()`, after `moveTo()` or `move()`.
 
-![The position loop. The target x from moveTo or move is clamped to the travel limits to give r. The error e = r − y passes a deadband: inside it the output is 0 and the PID is not run. Outside it PID_v1 runs every 50 ms: the integral I adds Ki·Ts·e and is clamped to ±U, and the output u = Kp·e + I − (Kd/Ts)(y − previous y) is clamped to ±U, where U = Pmax − s. PWM shaping adds the skip s to |u|, caps it at Pmax and restores the sign of u, maps u = 0 to 0, and sets the drive to 0 if its sign is opposite to e's. The drive goes to motorWrite, and the encoder count y is fed back. When |u| + s reaches Pmax the integral is reset to 0.](figures/position-loop.svg)
+![Block diagram of the position loop: r minus y gives e, which passes a deadband a and the PI term Kp + Ki·Ts/(1 − z⁻¹); the derivative Kd(1 − z⁻¹)/Ts of y is subtracted, the sum saturates at ±U to give u, the skip offset s and a gate that opens when sgn v ≠ sgn e give v, which drives G(s) to y. A dashed line from the saturation resets the integral.](figures/position-loop.svg)
 
 The target is clamped to the travel limits when it is set, if limits are set:
 
@@ -38,7 +43,7 @@ $$
 Inside the deadband, $|e| < a$ with $e = r - y$, the motor gets no drive and
 the PID is not computed, so its integral is kept for the next move.
 
-Outside it, [PID_v1](https://github.com/br3ttb/Arduino-PID-Library)
+The figure reads left to right. Outside the deadband, [PID_v1](https://github.com/br3ttb/Arduino-PID-Library)
 computes once per sample time, $T_s = 50$ ms. Its integral and output are
 both clamped to $\pm U$, and its derivative acts on the count, not the error,
 so a new target does not kick it:
@@ -85,9 +90,11 @@ running.
 the motor through `DCMotorServo::drive()`, so the open-loop protections below
 apply to it.
 
-![The speed loop. The target speed n* from setSpeedRPM feeds a feedforward f = sgn(n*)·Ps + n*·CPR/(60·kv) and, less the measured speed n̂, the error e. On each speed sample the PI trim updates its integral, I = sat_L(I + Ki·e·Δt), and the trim t = sat_L(Kp·e + I); the integral is frozen while t or f + t is at its limit in the direction of e. The drive is u = sat_Pmax(f + t), rounded to pwm, which goes to drive(pwm): an endstop or limit in the drive direction brakes. The motor's encoder count c feeds the speed estimate every Δ ms, n̂ = 60000/CPR · (c_k − c_(k−N))/(t_k − t_(k−N)), over N = min(⌈50/Δ⌉, 10) samples, about 50 ms, and n̂ is fed back.](figures/speed-loop.svg)
+![Block diagram of the speed loop: n* minus the estimate n̂ gives e, which passes the PI term Kp + Ki·Δt/(1 − z⁻¹) and a saturation ±L to give the trim t; the feedforward F of n* adds f, the sum saturates at ±Pmax to give pwm, which drives G(s) to the count c; the estimate 60000(1 − z⁻ᴺ)/(CPR·N·Δ) of c gives n̂. A dashed line from both saturations holds the integral.](figures/speed-loop.svg)
 
-The speed is measured once per interval $\Delta$, over the last
+$F$ in the figure is the feedforward, and the block in the feedback path is
+the speed estimate, a difference over the last $N$ samples. The speed is
+measured once per interval $\Delta$, over the last
 $N = \min\left(\lceil 50 / \Delta \rceil,\ 10\right)$ samples, about 50 ms, so
 a slow shaft still moves more than a count or two:
 
@@ -143,7 +150,7 @@ still measured, so the reading follows the shaft to rest.
 `DCMotorServo::drive(pwm)`, called every pass in place of `run()`, by your
 code or by the speed loop.
 
-![Open-loop drive. drive(pwm) first makes the target follow the shaft, r = y, with the PID off. If an endstop or a travel limit lies in the drive direction it brakes and sets r to the clamped position. Otherwise the drive v = sat_Pmax(pwm) goes to motorWrite. While v is not 0 the stall watch runs: a move of at least m counts restarts its window; no such move for T_stall ms brakes and latches a stall, and while latched run() and drive() do nothing until clearStall().](figures/open-loop.svg)
+![Block diagram of open-loop drive: pwm saturates at ±Pmax and passes a switch, opened by an endstop or limit ahead of y, to give v, which drives G(s) to y.](figures/open-loop.svg)
 
 $$
 r \leftarrow y,
@@ -166,7 +173,7 @@ $$
 
 `startHoming(d, pwm, max_travel)`, progressed by `run()`.
 
-![Homing. startHoming(d, pwm, max_travel) drives at a constant v = d·p_h, with p_h = clamp(pwm, min(s, Pmax), Pmax). Every run() checks, top to bottom: the endstop on side d is triggered, which ends homed; the stall watch is on, the motor has been driven, and |y − y_w| < m for T_stall, which also ends homed; max_travel > 0 and |y − y_0| ≥ max_travel, which ends not homed. Homed brakes, zeroes the encoder and sets r = clamp(0). Not homed brakes and sets r = y. If none is true it keeps driving, and with no endstop on side d and no stall watch homing ends not homed.](figures/homing.svg)
+![Flowchart of homing: startHoming() drives at d·p_h; if the endstop on side d is triggered, or the motor has stalled, it brakes, zeroes the encoder and is homed; else if the travel has reached max_travel it brakes, not homed; else it keeps driving.](figures/homing.svg)
 
 The motor runs at a constant drive toward side $d = \pm 1$:
 
@@ -177,7 +184,8 @@ p_h = \operatorname{clamp}\left(\mathit{pwm},\ \min(s, P_{\max}),\ P_{\max}\righ
 $$
 
 Travel limits are bypassed and a latched stall is cleared at the start. A
-stall during homing marks the end of travel, not a fault. On success the
+stall during homing marks the end of travel, not a fault, and counts only
+with the stall watch enabled. A `max_travel` of 0 sets no bound. On success the
 encoder is zeroed there and the target becomes
 $r = \operatorname{clamp}(0)$, inside the travel limits if they are set.
 
@@ -219,7 +227,7 @@ The host tests in `tests/` drive a first-order model of a geared DC motor,
 `tests/motor_model.h`. It is not a measured motor. It is enough to check the
 loops' logic, not their tuning on real hardware.
 
-![The test motor model. The drive v passes a dead zone and gain, ω* = sgn(v)·Kv·max(|v| − D, 0), then a first-order lag, τ·dω/dt = ω* − ω, and the encoder integrates ω to the count y. In the tests Kv = 24.3 counts/s per PWM step, D = 10, τ = 30 ms, stepped every 1 ms, and a held shaft has ω = 0.](figures/motor-model.svg)
+![Block diagram of the test motor model: v passes a dead zone D and the gain Kv to give ω*, a first-order lag 1/(τs + 1) to give ω, and an integrator 1/s to give y.](figures/motor-model.svg)
 
 $$
 \omega^{*} = \operatorname{sgn}(v)\, K_v \max\left(|v| - D,\ 0\right),
@@ -234,8 +242,4 @@ every 1 ms.
 
 ## Figures
 
-Each figure above is a TikZ `standalone` file in `figures/src/`, sharing
-`dcmotorservo-fig.sty`, built to the committed SVG by
-`scripts/build_figures.sh [name]` (pdflatex and `pdftocairo`, from
-poppler-utils). Commit the source and the SVG together. CI checks that every
-source has a committed SVG and compiles.
+How the figures are built: [architecture.md](architecture.md#figures).

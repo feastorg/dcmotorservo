@@ -1,0 +1,9 @@
+flowchart TD
+    S(["startHoming()"]) --> D["drive at d · pₕ"]
+    D --> E{{"endstop d?"}}
+    E -- yes --> OK["homed: brake,<br/>encoder = 0"]
+    E -- no --> ST{{"stalled?"}}
+    ST -- yes --> OK
+    ST -- no --> T{{"travel ≥ max_travel?"}}
+    T -- yes --> NO["brake: not homed"]
+    T -- no --> D

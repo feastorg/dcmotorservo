@@ -1,45 +1,56 @@
 % The position loop: DCMotorServo::run() (docs/control.md#position-loop).
 \documentclass[border=6pt]{standalone}
 \usepackage{dcmotorservo-fig}
-\usepackage{amsmath}
 \begin{document}
-\begin{tikzpicture}
-  % ---- row 1: target to controller output ----
-  \node[map] (clamp) at (0,0) {travel limits\\[2pt]
-        $r = \operatorname{clamp}(x,\,x_{\min},\,x_{\max})$};
-  \node[note, above=0.45cm of clamp] (in) {\texttt{moveTo(x)}, \texttt{move(dx)}};
-  \node[sum, right=0.55cm of clamp] (sum) {};
-  \node[lbl] at ([xshift=-7pt,yshift=11pt]sum.center) {$+$};
-  \node[lbl] at ([xshift=7pt,yshift=-9pt]sum.center) {$-$};
-  \node[map, right=0.55cm of sum] (dead) {deadband\\[2pt]
-        $|e| < a$:\\$u = 0$, PID held};
-  \node[ctrl, right=0.55cm of dead] (pid) {\textbf{PID\_v1}, every $T_s = 50$ ms\\[3pt]
-        $I_k = \operatorname{sat}_U\bigl(I_{k-1} + K_i T_s\, e_k\bigr)$\\[3pt]
-        $u_k = \operatorname{sat}_U\bigl(K_p e_k + I_k - \tfrac{K_d}{T_s}(y_k - y_{k-1})\bigr)$\\[3pt]
-        {\scriptsize $U = P_{\max} - s$}};
+\begin{tikzpicture}[node distance=0.5cm]
+  \coordinate (in) at (0,0);
+  \node[sum, right=0.6cm of in] (s1) {};
+  \node[dbj, right=0.75cm of s1] (db) {};
+  \node[blk, right=0.5cm of db] (pi) {$K_p + \dfrac{K_i T_s}{1 - z^{-1}}$};
+  \node[sum, right=0.5cm of pi] (s2) {};
+  \node[sat, right=0.5cm of s2] (sat) {};
+  \node[skip, right=0.6cm of sat] (skip) {};
+  \node[switch, right=0.5cm of skip] (sw) {};
+  \node[blk, right=0.6cm of sw] (g) {$G(s)$};
+  \coordinate[right=0.9cm of g] (out);
+  \node[blk, below=0.9cm of s2] (d) {$\dfrac{K_d\,(1 - z^{-1})}{T_s}$};
 
-  \draw[sig] (in) -- (clamp);
-  \draw[sig] (clamp) -- node[lbl, above] {$r$} (sum);
-  \draw[sig] (sum) -- node[lbl, above] {$e$} (dead);
-  \draw[sig] (dead) -- (pid);
+  % forward path
+  \draw[sig] (in) node[left] {$r$} -- (s1);
+  \draw[sig] (s1) -- node[above, pos=0.7] {$e$} (db);
+  \draw[sig] (db) -- (pi);
+  \draw[sig] (pi) -- (s2);
+  \draw[sig] (s2) -- (sat);
+  \draw[sig] (sat) -- node[above] {$u$} (skip);
+  \draw[sig] (skip) -- (sw);
+  \draw[sig] (sw) -- node[above] {$v$} (g);
+  \draw[sig] (g) -- node[dot, pos=0.4] (ytap) {} (out) node[right] {$y$};
 
-  % ---- row 2: shaping, driver and motor, right to left ----
-  \node[map, anchor=north east] (shape) at ([yshift=-1.3cm]pid.south east) {\textbf{PWM shaping}\\[3pt]
-        skip offset: $p = \min\bigl(|u| + s,\ P_{\max}\bigr)$\\[2pt]
-        $v = \operatorname{sgn}(u)\,p$, \ $u = 0 \Rightarrow v = 0$\\[3pt]
-        never away from the target:\\[1pt]
-        $\operatorname{sgn} v \ne \operatorname{sgn} e \Rightarrow v = 0$};
-  \node[plant, left=0.9cm of shape] (motor) {\texttt{motorWrite(v)}\\[1pt]driver, motor,\\encoder\\[1pt]
-        \texttt{encoderRead()}};
+  % feedback: y to the error, and the derivative on y
+  \coordinate (fb) at ([yshift=-2.75cm]ytap);
+  \draw[sig] (ytap) -- (fb) -| (s1);
+  \draw[sig] (fb -| d) -- (d);
+  \fill (fb -| d) circle (1.75pt);
+  \draw[sig] (d) -- (s2);
 
-  \draw[sig] ([xshift=-1.2cm]pid.south) -- node[lbl, left] {$u$} ([xshift=-1.2cm]pid.south |- shape.north);
-  \draw[sig] (shape) -- node[lbl, above] {$v$} (motor);
+  % signs
+  \node[pm] at ([xshift=-8pt, yshift=6pt]s1.center) {$+$};
+  \node[pm] at ([xshift=-7pt, yshift=-9pt]s1.center) {$-$};
+  \node[pm] at ([xshift=-8pt, yshift=6pt]s2.center) {$+$};
+  \node[pm] at ([xshift=-7pt, yshift=-9pt]s2.center) {$-$};
 
-  % feedback: the encoder count to the sum
-  \draw[sig] (motor.west) -| node[lbl, pos=0.3, below] {$y$, counts} (sum.south);
+  % parameters under the nonlinearities
+  \node[pm, below=1pt of db] {$a$};
+  \node[pm, below=1pt of sat] {$U$};
+  \node[pm, below=1pt of skip] {$s$};
 
-  % anti-windup
-  \draw[aux] ([xshift=1.3cm]shape.north) -- node[note, right, align=left]
-        {$|u| + s \ge P_{\max}$:\\$I \leftarrow 0$} ([xshift=1.3cm]shape.north |- pid.south);
+  % the gate opens on a drive away from the target
+  \coordinate (etap) at ([xshift=0.2cm]s1.east);
+  \fill (etap) circle (1.75pt);
+  \draw[ctl] (etap) -- ++(0,1.55) -| node[pm, pos=0.42, above=2pt] {$\operatorname{sgn} v \ne \operatorname{sgn} e$} (sw.north);
+
+  % integral reset while saturated
+  \draw[ctl] (sat.north) -- ++(0,0.55) coordinate (rs) -| (pi.north);
+  \node[pm, anchor=south] at ($(rs)!0.5!(rs -| pi.north) + (0,2pt)$) {reset $I$};
 \end{tikzpicture}
 \end{document}

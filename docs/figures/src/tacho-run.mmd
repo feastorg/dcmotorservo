@@ -1,0 +1,9 @@
+flowchart TD
+    S(["tacho.run()"]) --> H{{"homing or stalled?"}}
+    H -- yes --> HR["servo.run()"]
+    H -- no --> Z{{"n* = 0 ?"}}
+    Z -- yes --> ZB["brake, keep measuring"]
+    Z -- no --> M{{"Δ elapsed?"}}
+    M -- yes --> U["measure n̂,<br/>new pwm"]
+    M -- no --> D["servo.drive(pwm)"]
+    U --> D

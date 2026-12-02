@@ -1,0 +1,13 @@
+flowchart TB
+    APP["your sketch"]
+    TACHO["DCMotorTacho<br/>speed loop"]
+    SERVO["DCMotorServo<br/>position loop,<br/>protections"]
+    PID["PID_v1"]
+    FN["your four functions,<br/>optional endstops"]
+    DRV["driver, motor,<br/>encoder"]
+    APP --> TACHO
+    APP --> SERVO
+    TACHO -- "drive(pwm)" --> SERVO
+    SERVO --> PID
+    SERVO --> FN
+    FN --> DRV

@@ -14,10 +14,11 @@ reconstructed from the git log.
   drive and homing), the protections, and the motor model the tests use.
   The block diagrams are TikZ sources in `docs/figures/src/`, built to
   committed SVGs by `scripts/build_figures.sh`. CI's `figures` job checks
-  that every source has a committed SVG and compiles.
-- `docs/architecture.md`: Mermaid diagrams of the class layers, one pass
-  of `DCMotorServo::run()` and of `DCMotorTacho::run()`, and the motor's
-  states.
+  that every source has a committed SVG and that the TikZ sources compile.
+- `docs/architecture.md`: diagrams of the class layers, one pass of
+  `DCMotorServo::run()` and of `DCMotorTacho::run()`, and the motor's
+  states, from Mermaid sources in `docs/figures/src/` that the same script
+  renders to committed SVGs with `mmdc`.
 
 ## [2.0.1] — 2026-11-07
 
