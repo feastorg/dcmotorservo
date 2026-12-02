@@ -1,0 +1,20 @@
+flowchart TB
+    APP["your sketch"]:::act
+    TACHO["DCMotorTacho<br/>speed loop"]:::ctrl
+    SERVO["DCMotorServo<br/>position loop,<br/>protections"]:::ctrl
+    PID["PID_v1"]:::ctrl
+    FN["your four functions,<br/>optional endstops"]:::act
+    DRV["driver, motor,<br/>encoder"]:::plant
+    APP --> TACHO
+    APP --> SERVO
+    TACHO -- "drive(pwm)" --> SERVO
+    SERVO --> PID
+    SERVO --> FN
+    FN --> DRV
+    classDef start fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef dec fill:#FFF5DB,stroke:#B7791F,stroke-width:1.5px,color:#222
+    classDef act fill:#FFFFFF,stroke:#555555,stroke-width:1.2px,color:#222
+    classDef ctrl fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef plant fill:#FBEBD9,stroke:#A0582A,stroke-width:1.5px,color:#222
+    classDef safe fill:#FBE5E2,stroke:#A8382C,stroke-width:1.5px,color:#222
+    classDef good fill:#E5F2E5,stroke:#3B7A3B,stroke-width:1.5px,color:#222

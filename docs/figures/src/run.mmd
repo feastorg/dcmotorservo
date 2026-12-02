@@ -1,0 +1,19 @@
+flowchart TD
+    S(["run()"]):::start --> H{{"homing?"}}:::dec
+    H -- yes --> HM["homing step"]:::act
+    H -- no --> ST{{"stalled?"}}:::dec
+    ST -- yes --> X1["stay braked"]:::safe
+    ST -- no --> EN{{"endstop ahead?"}}:::dec
+    EN -- yes --> X2["brake, r = y"]:::safe
+    EN -- no --> DB{{"|e| < a ?"}}:::dec
+    DB -- yes --> X3["v = 0"]:::act
+    DB -- no --> P["PID and shaping"]:::ctrl
+    P --> MW["motorWrite(v),<br/>stall watch"]:::act
+    X3 --> MW
+    classDef start fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef dec fill:#FFF5DB,stroke:#B7791F,stroke-width:1.5px,color:#222
+    classDef act fill:#FFFFFF,stroke:#555555,stroke-width:1.2px,color:#222
+    classDef ctrl fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef plant fill:#FBEBD9,stroke:#A0582A,stroke-width:1.5px,color:#222
+    classDef safe fill:#FBE5E2,stroke:#A8382C,stroke-width:1.5px,color:#222
+    classDef good fill:#E5F2E5,stroke:#3B7A3B,stroke-width:1.5px,color:#222

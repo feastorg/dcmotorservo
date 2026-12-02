@@ -1,0 +1,27 @@
+% The motor's states (docs/architecture.md#states).
+\documentclass[border=6pt]{standalone}
+\usepackage{dcmotorservo-fig}
+\begin{document}
+\begin{tikzpicture}
+  \node[stgood] (hold) at (0,0) {Holding};
+  \node[stctrl] (move) at (4.8,2.3) {Moving};
+  \node[stctrl] (drive) at (4.8,0) {Driving};
+  \node[stctrl] (home) at (4.8,-2.3) {Homing};
+  \node[stsafe] (end) at (9.6,2.3) {Endstop hold};
+  \node[stsafe] (stall) at (9.6,0) {Stalled};
+  \node[init] (i) at (-2.0,0) {};
+
+  \draw[tr] (i) -- (hold);
+  \draw[tr] ([xshift=-0.35cm]hold.north) to[out=80, in=180] node[trl, fill=none, above left, pos=0.55] {\texttt{moveTo()}} (move.west);
+  \draw[tr] (move.south west) to[out=200, in=60] node[trl, fill=none, below right, pos=0.4] {$|e| < a$} ([xshift=0.45cm]hold.north);
+  \draw[tr] ([yshift=0.15cm]hold.east) -- node[trl, above=1pt, fill=none] {\texttt{drive()}} ([yshift=0.15cm]drive.west);
+  \draw[tr] ([yshift=-0.15cm]drive.west) -- node[trl, below=1pt, fill=none] {\texttt{stop()}} ([yshift=-0.15cm]hold.east);
+  \draw[tr] ([xshift=-0.35cm]hold.south) to[out=-80, in=180] node[trl, fill=none, below left, pos=0.55] {\texttt{startHoming()}} (home.west);
+  \draw[tr] (home.north west) to[out=160, in=-60] node[trl, fill=none, above right, pos=0.4] {done} ([xshift=0.45cm]hold.south);
+  \draw[tr] (move) -- node[trl] {endstop} (end);
+  \draw[tr] (move.east) -- node[trl, pos=0.55] {stall} (stall.north west);
+  \draw[tr] (drive) -- node[trl] {stall} (stall);
+  \draw[tr] (end.north) to[out=130, in=100] node[trl, pos=0.5] {$r = y$} ([xshift=-0.75cm]hold.north);
+  \draw[tr] (stall.south) to[out=-100, in=-100] node[trl, pos=0.5] {\texttt{clearStall()}} ([xshift=-0.75cm]hold.south);
+\end{tikzpicture}
+\end{document}
