@@ -39,6 +39,8 @@ void loop() {
 - [docs/getting-started.md](docs/getting-started.md) — installation, the function-pointer concept, minimal wiring examples
 - [docs/tuning.md](docs/tuning.md) — CPR determination, PID and accuracy tuning stages
 - [docs/api.md](docs/api.md) — full API reference
+- [docs/architecture.md](docs/architecture.md) — how the classes fit together, one pass of `run()`, the motor's states
+- [docs/control.md](docs/control.md) — the equations and block diagram of each control loop
 - [examples/](examples/README.md) — guided config procedures (`servo_config`, `tacho_config`) and ready-to-run `usage_demos`
 
 ## Reference hardware

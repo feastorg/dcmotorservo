@@ -1,0 +1,24 @@
+% The motor model the host tests run against: tests/motor_model.h
+% (docs/control.md#the-motor-model).
+\documentclass[border=6pt]{standalone}
+\usepackage{dcmotorservo-fig}
+\usepackage{amsmath}
+\begin{document}
+\begin{tikzpicture}
+  \node[note, anchor=east] (in) at (0,0) {$v$ (PWM)};
+  \node[plant, right=0.5cm of in] (dz) {dead zone and gain\\[2pt]
+        $\omega^{*} = \operatorname{sgn}(v)\,K_v \max\bigl(|v| - D,\ 0\bigr)$};
+  \node[plant, right=0.6cm of dz] (lag) {first-order lag\\[2pt]
+        $\tau\,\dot\omega = \omega^{*} - \omega$};
+  \node[plant, right=0.6cm of lag] (int) {encoder\\[2pt]$\dot y = \omega$};
+  \node[note, right=0.5cm of int] (out) {$y$ (counts)};
+
+  \draw[sig] (in) -- (dz);
+  \draw[sig] (dz) -- node[lbl, above] {$\omega^{*}$} (lag);
+  \draw[sig] (lag) -- node[lbl, above] {$\omega$} (int);
+  \draw[sig] (int) -- (out);
+
+  \node[note, below=0.35cm of lag] {in the tests: $K_v = 24.3$ counts/s per PWM step, $D = 10$, $\tau = 30$ ms,
+        stepped every 1 ms; a held shaft has $\omega = 0$};
+\end{tikzpicture}
+\end{document}

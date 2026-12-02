@@ -64,3 +64,27 @@ jobs:
               -O "lib_deps=br3ttb/PID@1.2.1, paulstoffregen/Encoder@^1.4.4, cameronbrooks11/LMD18200, cameronbrooks11/L298N"
             echo "::endgroup::"
           done
+
+  figures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Every figure source has a committed SVG
+        run: |
+          for f in docs/figures/src/*.tex; do
+            git ls-files --error-unmatch "docs/figures/$(basename "$f" .tex).svg"
+          done
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-pictures lmodern poppler-utils
+
+      # Compiles only: the SVG bytes depend on the TeX and poppler versions,
+      # so they are not diffed against the tree.
+      - name: Every figure source compiles
+        run: bash ./scripts/build_figures.sh

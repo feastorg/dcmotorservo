@@ -1,0 +1,37 @@
+% House style for the DCMotorServo documentation figures.
+% Each figure is a `standalone` document; scripts/build_figures.sh turns it
+% into the SVG next to this directory.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{dcmotorservo-fig}
+
+% T1 + Latin Modern: a real underscore glyph in typewriter labels
+% (OT1 draws \_ as a detached rule) and vector fonts in the SVG.
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,patterns,positioning}
+
+% A white page, so the figure stays readable on a dark-themed viewer.
+\pagecolor{white}
+
+\definecolor{dcmsCtrl}{HTML}{DCE6F2}  % the library's control law
+\definecolor{dcmsMap}{HTML}{F2F2F2}   % shaping between the law and the driver
+\definecolor{dcmsPlant}{HTML}{FBE3C8} % the motor, driver and encoder
+\definecolor{dcmsGuard}{HTML}{E3F1E0} % protections and detectors
+\definecolor{dcmsNote}{HTML}{555555}
+
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  blk/.style={draw, rounded corners=1.5pt, align=center, font=\footnotesize,
+              inner sep=4pt, minimum height=0.9cm},
+  ctrl/.style={blk, fill=dcmsCtrl},
+  map/.style={blk, fill=dcmsMap},
+  plant/.style={blk, fill=dcmsPlant},
+  guard/.style={blk, fill=dcmsGuard},
+  sum/.style={draw, circle, inner sep=0pt, minimum size=0.55cm, font=\footnotesize},
+  sig/.style={->, thick},
+  aux/.style={->, dashed, draw=dcmsNote},
+  lbl/.style={font=\scriptsize, inner sep=1.5pt},
+  note/.style={font=\scriptsize, text=dcmsNote, align=center},
+}

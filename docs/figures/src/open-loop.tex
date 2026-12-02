@@ -1,0 +1,24 @@
+% Open-loop drive: DCMotorServo::drive() and the stall watch (docs/control.md#open-loop-drive).
+\documentclass[border=6pt]{standalone}
+\usepackage{dcmotorservo-fig}
+\usepackage{amsmath}
+\begin{document}
+\begin{tikzpicture}
+  \node[note, anchor=east] (in) at (0,0) {\texttt{drive(pwm)}\\from your code\\or the speed loop};
+  \node[map, right=0.5cm of in] (follow) {target follows\\the shaft\\[2pt]$r \leftarrow y$, PID off};
+  \node[guard, right=0.5cm of follow] (gate) {endstop or limit\\in the drive direction?\\[2pt]
+        yes: brake, $r \leftarrow \operatorname{clamp}(y)$};
+  \node[map, right=0.5cm of gate] (sat) {$v = \operatorname{sat}_{P_{\max}}(\mathit{pwm})$};
+  \node[plant, below=0.9cm of sat] (motor) {\texttt{motorWrite(v)}\\driver, motor,\\encoder};
+  \node[guard, left=0.6cm of motor] (stall) {\textbf{stall watch}, while $v \ne 0$\\[3pt]
+        a move of $|y - y_w| \ge m$ counts restarts the window;\\
+        no such move for $T_{\mathrm{stall}}$ ms: brake and latch\\[2pt]
+        {\scriptsize latched: \texttt{run()} and \texttt{drive()} do nothing until \texttt{clearStall()}}};
+
+  \draw[sig] (in) -- (follow);
+  \draw[sig] (follow) -- (gate);
+  \draw[sig] (gate) -- node[lbl, above] {no} (sat);
+  \draw[sig] (sat) -- node[lbl, right] {$v$} (motor);
+  \draw[sig] (motor) -- node[lbl, above] {$y$} (stall);
+\end{tikzpicture}
+\end{document}
