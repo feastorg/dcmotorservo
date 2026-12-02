@@ -6,7 +6,7 @@
   \coordinate (in) at (0,0);
   \node[sat, right=0.9cm of in] (sat) {};
   \node[switch, right=0.6cm of sat] (sw) {};
-  \node[blk, right=0.6cm of sw] (g) {$G(s)$};
+  \node[plant, right=0.6cm of sw] (g) {$G(s)$};
   \coordinate[right=0.9cm of g] (out);
 
   \draw[sig] (in) node[left] {$\mathit{pwm}$} -- (sat);
@@ -16,6 +16,6 @@
   \node[pm, below=1pt of sat] {$P_{\max}$};
 
   % the drive opens at an endstop or travel limit in its direction
-  \draw[ctl] (ytap) -- ++(0,1.0) -| node[pm, pos=0.25, above=1pt] {endstop or limit ahead} (sw.north);
+  \draw[grd] (ytap) -- ++(0,1.0) -| node[grdtxt, pos=0.25, above=1pt] {endstop or limit ahead} (sw.north);
 \end{tikzpicture}
 \end{document}

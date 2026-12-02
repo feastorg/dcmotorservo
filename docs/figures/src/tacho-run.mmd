@@ -1,9 +1,16 @@
 flowchart TD
-    S(["tacho.run()"]) --> H{{"homing or stalled?"}}
-    H -- yes --> HR["servo.run()"]
-    H -- no --> Z{{"n* = 0 ?"}}
-    Z -- yes --> ZB["brake, keep measuring"]
-    Z -- no --> M{{"Δ elapsed?"}}
-    M -- yes --> U["measure n̂,<br/>new pwm"]
-    M -- no --> D["servo.drive(pwm)"]
+    S(["tacho.run()"]):::start --> H{{"homing or stalled?"}}:::dec
+    H -- yes --> HR["servo.run()"]:::act
+    H -- no --> Z{{"n* = 0 ?"}}:::dec
+    Z -- yes --> ZB["brake, keep measuring"]:::safe
+    Z -- no --> M{{"Δ elapsed?"}}:::dec
+    M -- yes --> U["measure n̂,<br/>new pwm"]:::ctrl
+    M -- no --> D["servo.drive(pwm)"]:::act
     U --> D
+    classDef start fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef dec fill:#FFF5DB,stroke:#B7791F,stroke-width:1.5px,color:#222
+    classDef act fill:#FFFFFF,stroke:#555555,stroke-width:1.2px,color:#222
+    classDef ctrl fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef plant fill:#FBEBD9,stroke:#A0582A,stroke-width:1.5px,color:#222
+    classDef safe fill:#FBE5E2,stroke:#A8382C,stroke-width:1.5px,color:#222
+    classDef good fill:#E5F2E5,stroke:#3B7A3B,stroke-width:1.5px,color:#222

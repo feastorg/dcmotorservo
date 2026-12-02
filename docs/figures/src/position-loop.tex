@@ -6,14 +6,14 @@
   \coordinate (in) at (0,0);
   \node[sum, right=0.6cm of in] (s1) {};
   \node[dbj, right=0.75cm of s1] (db) {};
-  \node[blk, right=0.5cm of db] (pi) {$K_p + \dfrac{K_i T_s}{1 - z^{-1}}$};
+  \node[ctrl, right=0.5cm of db] (pi) {$K_p + \dfrac{K_i T_s}{1 - z^{-1}}$};
   \node[sum, right=0.5cm of pi] (s2) {};
   \node[sat, right=0.5cm of s2] (sat) {};
   \node[skip, right=0.6cm of sat] (skip) {};
   \node[switch, right=0.5cm of skip] (sw) {};
-  \node[blk, right=0.6cm of sw] (g) {$G(s)$};
+  \node[plant, right=0.6cm of sw] (g) {$G(s)$};
   \coordinate[right=0.9cm of g] (out);
-  \node[blk, below=0.9cm of s2] (d) {$\dfrac{K_d\,(1 - z^{-1})}{T_s}$};
+  \node[ctrl, below=0.9cm of s2] (d) {$\dfrac{K_d\,(1 - z^{-1})}{T_s}$};
 
   % forward path
   \draw[sig] (in) node[left] {$r$} -- (s1);
@@ -46,8 +46,8 @@
 
   % the gate opens on a drive away from the target
   \coordinate (etap) at ([xshift=0.2cm]s1.east);
-  \fill (etap) circle (1.75pt);
-  \draw[ctl] (etap) -- ++(0,1.55) -| node[pm, pos=0.42, above=2pt] {$\operatorname{sgn} v \ne \operatorname{sgn} e$} (sw.north);
+  \fill[grdLine] (etap) circle (1.75pt);
+  \draw[grd] (etap) -- ++(0,1.55) -| node[grdtxt, pos=0.42, above=2pt] {$\operatorname{sgn} v \ne \operatorname{sgn} e$} (sw.north);
 
   % integral reset while saturated
   \draw[ctl] (sat.north) -- ++(0,0.55) coordinate (rs) -| (pi.north);

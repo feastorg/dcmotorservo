@@ -46,9 +46,15 @@ ends homed at an endstop or a stall, or not homed after `max_travel`, on
 ## Figures
 
 Every figure here and in [control.md](control.md) is built from a source in
-`figures/src/`: TikZ `standalone` files sharing `dcmotorservo-fig.sty`, and
-Mermaid files rendered with `mermaid.json`. `scripts/build_figures.sh [name]`
-builds them into the committed SVGs (pdflatex and `pdftocairo` from
-poppler-utils for TikZ, `mmdc` from mermaid-cli for Mermaid). Commit the
-source and the SVG together. CI checks that every source has a committed SVG
-and that the TikZ sources compile.
+`figures/src/`. The block and state diagrams are TikZ `standalone` files
+sharing `dcmotorservo-fig.sty`, which also sets the colours: blue for the
+control law, green for sensing, grey for a shaping nonlinearity, warm for the
+motor, red for a protection. The flowcharts are Mermaid, drawn with
+`mermaid.json` in the same font and colours.
+
+`scripts/build_figures.sh [name]` builds both through PDF to the committed
+SVGs, with pdflatex or `mmdc` (mermaid-cli), then `pdftocairo` from
+poppler-utils, so every SVG carries its Latin Modern glyphs as outlines. The
+Mermaid build needs the Latin Modern Roman font installed. Commit the source
+and the SVG together. CI checks that every source has a committed SVG and
+that the TikZ sources compile.

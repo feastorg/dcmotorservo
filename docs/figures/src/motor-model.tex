@@ -5,10 +5,10 @@
 \begin{document}
 \begin{tikzpicture}
   \coordinate (in) at (0,0);
-  \node[dz, right=0.8cm of in] (dz) {};
-  \node[blk, right=0.6cm of dz] (kv) {$K_v$};
-  \node[blk, right=0.85cm of kv] (lag) {$\dfrac{1}{\tau s + 1}$};
-  \node[blk, right=0.8cm of lag] (int) {$\dfrac{1}{s}$};
+  \node[dz, draw=plntLine, fill=plntFill, right=0.8cm of in] (dz) {};
+  \node[plant, right=0.6cm of dz] (kv) {$K_v$};
+  \node[plant, right=0.85cm of kv] (lag) {$\dfrac{1}{\tau s + 1}$};
+  \node[plant, right=0.8cm of lag] (int) {$\dfrac{1}{s}$};
   \coordinate[right=0.8cm of int] (out);
 
   \draw[sig] (in) node[left] {$v$} -- (dz);

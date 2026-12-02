@@ -5,14 +5,14 @@
 \begin{tikzpicture}
   \coordinate (in) at (0,0);
   \node[sum, right=1.0cm of in] (s1) {};
-  \node[blk, right=0.6cm of s1] (pi) {$K_p + \dfrac{K_i\,\Delta t}{1 - z^{-1}}$};
+  \node[ctrl, right=0.6cm of s1] (pi) {$K_p + \dfrac{K_i\,\Delta t}{1 - z^{-1}}$};
   \node[sat, right=0.5cm of pi] (sat1) {};
   \node[sum, right=0.6cm of sat1] (s2) {};
   \node[sat, right=0.5cm of s2] (sat2) {};
-  \node[blk, right=1.0cm of sat2] (g) {$G(s)$};
+  \node[plant, right=1.0cm of sat2] (g) {$G(s)$};
   \coordinate[right=0.9cm of g] (out);
-  \node[blk, above=0.75cm of pi] (ff) {$F$};
-  \node[blk, below=1.35cm of pi] (h) {$\dfrac{60\,000\,(1 - z^{-N})}{\mathrm{CPR}\cdot N\Delta}$};
+  \node[ctrl, above=0.75cm of pi] (ff) {$F$};
+  \node[sens, below=1.35cm of pi] (h) {$\dfrac{60\,000\,(1 - z^{-N})}{\mathrm{CPR}\cdot N\Delta}$};
 
   % forward path
   \draw[sig] (in) node[left] {$n^{*}$} -- node[dot, pos=0.45] (ntap) {} (s1);
@@ -43,6 +43,6 @@
   % conditional integration: the integral holds while either limit is hit
   \coordinate (hold) at ([yshift=-0.45cm]l2.south);
   \draw[ctl] (l2.south) -- (hold) -| node[pm, pos=0.25, below=1pt] {hold $I$} (pi.south);
-  \draw[dashed] (l1.south) -- (l1.south |- hold);
+  \draw[dashed, figGrey] (l1.south) -- (l1.south |- hold);
 \end{tikzpicture}
 \end{document}
