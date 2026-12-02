@@ -20,8 +20,8 @@ The symbols used throughout:
 | $\mathrm{CPR}$ | encoder counts per output revolution | `DCMotorTacho` constructor | |
 | $\Delta$ | speed sample interval, ms | `DCMotorTacho` constructor | 50 |
 
-$\operatorname{sat}_X(z)$ clamps $z$ to $[-X, X]$, and
-$\operatorname{clamp}(z, lo, hi)$ clamps it to $[lo, hi]$.
+$\mathrm{sat}_X(z)$ clamps $z$ to $[-X, X]$, and
+$\mathrm{clamp}(z, lo, hi)$ clamps it to $[lo, hi]$.
 
 In the block diagrams $G(s)$ is the driver, motor and encoder together, from
 the drive to the count, and $z^{-1}$ is a delay of one sample. A small graph
@@ -37,7 +37,7 @@ line is a condition that switches something rather than a signal.
 The target is clamped to the travel limits when it is set, if limits are set:
 
 $$
-r = \operatorname{clamp}(x,\ x_{\min},\ x_{\max})
+r = \mathrm{clamp}(x,\ x_{\min},\ x_{\max})
 $$
 
 Inside the deadband, $|e| < a$ with $e = r - y$, the motor gets no drive and
@@ -49,11 +49,11 @@ both clamped to $\pm U$, and its derivative acts on the count, not the error,
 so a new target does not kick it:
 
 $$
-I_k = \operatorname{sat}_U\left(I_{k-1} + K_i T_s\, e_k\right)
+I_k = \mathrm{sat}_U\left(I_{k-1} + K_i T_s\, e_k\right)
 $$
 
 $$
-u_k = \operatorname{sat}_U\left(K_p e_k + I_k - \frac{K_d}{T_s}\left(y_k - y_{k-1}\right)\right),
+u_k = \mathrm{sat}_U\left(K_p e_k + I_k - \frac{K_d}{T_s}\left(y_k - y_{k-1}\right)\right),
 \qquad U = P_{\max} - s
 $$
 
@@ -66,7 +66,7 @@ magnitude, so any nonzero output turns the motor:
 $$
 p = \min\left(|u| + s,\ P_{\max}\right),
 \qquad
-v = \begin{cases} 0 & u = 0 \\ \operatorname{sgn}(u)\, p & u \ne 0 \end{cases}
+v = \begin{cases} 0 & u = 0 \\ \mathrm{sgn}(u)\, p & u \ne 0 \end{cases}
 $$
 
 A drive away from the target is dropped, since near zero error a small output
@@ -74,7 +74,7 @@ of the wrong sign, from the integral or the derivative, would otherwise
 become a full kick of $s$ backwards:
 
 $$
-\operatorname{sgn}(v) \ne \operatorname{sgn}(e) \implies v = 0
+\mathrm{sgn}(v) \ne \mathrm{sgn}(e) \implies v = 0
 $$
 
 While the drive is saturated, $|u| + s \ge P_{\max}$, the integral is reset to
@@ -110,7 +110,7 @@ correction, from `setFeedforward(pwmStatic, kv)`. Its second term is present
 only when $k_v > 0$:
 
 $$
-f = \operatorname{sgn}(n^{*})\, P_s + \frac{n^{*} \cdot \mathrm{CPR}}{60\, k_v}
+f = \mathrm{sgn}(n^{*})\, P_s + \frac{n^{*} \cdot \mathrm{CPR}}{60\, k_v}
 $$
 
 On each new sample, with $e = n^{*} - \hat n$ and $\Delta t$ the time since the
@@ -118,15 +118,15 @@ last sample in seconds, a PI trim corrects around it, bounded by $L$ from
 `setTrimLimit()` (default 255):
 
 $$
-I \leftarrow \operatorname{sat}_L\left(I + K_i\, e\, \Delta t\right),
+I \leftarrow \mathrm{sat}_L\left(I + K_i\, e\, \Delta t\right),
 \qquad
-t = \operatorname{sat}_L\left(K_p e + I\right)
+t = \mathrm{sat}_L\left(K_p e + I\right)
 $$
 
 $$
-u = \operatorname{sat}_{P_{\max}}\left(f + t\right),
+u = \mathrm{sat}_{P_{\max}}\left(f + t\right),
 \qquad
-\mathit{pwm} = \operatorname{round}(u)
+\mathit{pwm} = \mathrm{round}(u)
 $$
 
 The integral is not updated while the correction or the output is at its
@@ -155,7 +155,7 @@ code or by the speed loop.
 $$
 r \leftarrow y,
 \qquad
-v = \operatorname{sat}_{P_{\max}}(\mathit{pwm})
+v = \mathrm{sat}_{P_{\max}}(\mathit{pwm})
 $$
 
 The target follows the shaft, so a later `run()` holds where the motor is.
@@ -180,14 +180,14 @@ The motor runs at a constant drive toward side $d = \pm 1$:
 $$
 v = d \cdot p_h,
 \qquad
-p_h = \operatorname{clamp}\left(\mathit{pwm},\ \min(s, P_{\max}),\ P_{\max}\right)
+p_h = \mathrm{clamp}\left(\mathit{pwm},\ \min(s, P_{\max}),\ P_{\max}\right)
 $$
 
 Travel limits are bypassed and a latched stall is cleared at the start. A
 stall during homing marks the end of travel, not a fault, and counts only
 with the stall watch enabled. A `max_travel` of 0 sets no bound. On success the
 encoder is zeroed there and the target becomes
-$r = \operatorname{clamp}(0)$, inside the travel limits if they are set.
+$r = \mathrm{clamp}(0)$, inside the travel limits if they are set.
 
 ## Protections
 
@@ -230,7 +230,7 @@ loops' logic, not their tuning on real hardware.
 ![Block diagram of the test motor model: v passes a dead zone D and the gain Kv to give ω*, a first-order lag 1/(τs + 1) to give ω, and an integrator 1/s to give y.](figures/motor-model.svg)
 
 $$
-\omega^{*} = \operatorname{sgn}(v)\, K_v \max\left(|v| - D,\ 0\right),
+\omega^{*} = \mathrm{sgn}(v)\, K_v \max\left(|v| - D,\ 0\right),
 \qquad
 \tau\, \dot\omega = \omega^{*} - \omega,
 \qquad
