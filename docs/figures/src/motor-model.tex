@@ -1,0 +1,21 @@
+% The motor model the host tests run against: tests/motor_model.h
+% (docs/control.md#the-motor-model).
+\documentclass[border=6pt]{standalone}
+\usepackage{dcmotorservo-fig}
+\begin{document}
+\begin{tikzpicture}
+  \coordinate (in) at (0,0);
+  \node[dz, draw=plntLine, fill=plntFill, right=0.8cm of in] (dz) {};
+  \node[plant, right=0.6cm of dz] (kv) {$K_v$};
+  \node[plant, right=0.85cm of kv] (lag) {$\dfrac{1}{\tau s + 1}$};
+  \node[plant, right=0.8cm of lag] (int) {$\dfrac{1}{s}$};
+  \coordinate[right=0.8cm of int] (out);
+
+  \draw[sig] (in) node[left] {$v$} -- (dz);
+  \draw[sig] (dz) -- (kv);
+  \draw[sig] (kv) -- node[above] {$\omega^{*}$} (lag);
+  \draw[sig] (lag) -- node[above] {$\omega$} (int);
+  \draw[sig] (int) -- (out) node[right] {$y$};
+  \node[pm, below=1pt of dz] {$D$};
+\end{tikzpicture}
+\end{document}

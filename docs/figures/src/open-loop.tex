@@ -1,0 +1,21 @@
+% Open-loop drive: DCMotorServo::drive() (docs/control.md#open-loop-drive).
+\documentclass[border=6pt]{standalone}
+\usepackage{dcmotorservo-fig}
+\begin{document}
+\begin{tikzpicture}
+  \coordinate (in) at (0,0);
+  \node[sat, right=0.9cm of in] (sat) {};
+  \node[switch, right=0.6cm of sat] (sw) {};
+  \node[plant, right=0.6cm of sw] (g) {$G(s)$};
+  \coordinate[right=0.9cm of g] (out);
+
+  \draw[sig] (in) node[left] {$\mathit{pwm}$} -- (sat);
+  \draw[sig] (sat) -- (sw);
+  \draw[sig] (sw) -- node[above] {$v$} (g);
+  \draw[sig] (g) -- node[dot, pos=0.4] (ytap) {} (out) node[right] {$y$};
+  \node[pm, below=1pt of sat] {$P_{\max}$};
+
+  % the drive opens at an endstop or travel limit in its direction
+  \draw[grd] (ytap) -- ++(0,1.0) -| node[grdtxt, pos=0.25, above=1pt] {endstop or limit ahead} (sw.north);
+\end{tikzpicture}
+\end{document}
