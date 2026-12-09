@@ -1,6 +1,8 @@
 flowchart TD
     S(["startHoming()"]):::start --> D["drive at d·pₕ"]:::act
-    D --> E{{"endstop d?"}}:::dec
+    D --> G{{"endstop d or<br/>stall watch left?"}}:::dec
+    G -- no --> NO
+    G -- yes --> E{{"endstop d?"}}:::dec
     E -- yes --> OK["homed: brake,<br/>encoder = 0"]:::good
     E -- no --> ST{{"stalled?"}}:::dec
     ST -- yes --> OK

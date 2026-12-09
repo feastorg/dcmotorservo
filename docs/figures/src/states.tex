@@ -19,9 +19,9 @@
   \draw[tr] ([xshift=-0.35cm]hold.south) to[out=-80, in=180] node[trl, fill=none, below left, pos=0.55] {\texttt{startHoming()}} (home.west);
   \draw[tr] (home.north west) to[out=160, in=-60] node[trl, fill=none, above right, pos=0.4] {done} ([xshift=0.45cm]hold.south);
   \draw[tr] (move) -- node[trl] {endstop} (end);
-  \draw[tr] (move.east) -- node[trl, pos=0.55] {stall} (stall.north west);
+  \draw[tr, transform canvas={xshift=3pt, yshift=4pt}] (move.south east) -- node[trl, fill=none, above right, pos=0.5] {stall} (stall.north west);
   \draw[tr] (drive) -- node[trl] {stall} (stall);
   \draw[tr] (end.north) to[out=130, in=100] node[trl, pos=0.5] {$r = y$} ([xshift=-0.75cm]hold.north);
-  \draw[tr] (stall.south) to[out=-100, in=-100] node[trl, pos=0.5] {\texttt{clearStall()}} ([xshift=-0.75cm]hold.south);
+  \draw[tr, transform canvas={xshift=-3pt, yshift=-4pt}] (stall.north west) -- node[trl, fill=none, below left, pos=0.5] {\texttt{clearStall()}} (move.south east);
 \end{tikzpicture}
 \end{document}

@@ -41,7 +41,7 @@ What the motor is doing, and the calls that move it between states. Homing
 ends homed at an endstop or a stall, or not homed after `max_travel`, on
 `stop()`, or when nothing is left that could detect the end of travel.
 
-![The states. From Holding: moveTo() to Moving, drive() to Driving, startHoming() to Homing. Moving returns to Holding when |e| < a, or goes to EndstopHold at an endstop, which returns to Holding with r = y. Driving returns on stop(). Homing returns when done. Moving and Driving go to Stalled on a stall, which returns to Holding on clearStall().](figures/states.svg)
+![The states. From Holding: moveTo() to Moving, drive() to Driving, startHoming() to Homing. Moving returns to Holding when |e| < a, or goes to EndstopHold at an endstop, which returns to Holding with r = y. Driving returns on stop(). Homing returns when done. Moving and Driving go to Stalled on a stall. clearStall() returns to Moving toward the unchanged target, which is Holding at once after a stall from Driving, since drive() keeps r = y.](figures/states.svg)
 
 ## Figures
 

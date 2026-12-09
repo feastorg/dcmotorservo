@@ -3,6 +3,7 @@
 The library moves the motor in one of four ways at a time: the position loop,
 the speed loop, open-loop drive and homing. This page gives each one's
 equations and block diagram, then the protections that apply in all of them
+(homing watches only its own endstop)
 and the motor model the tests run against. [architecture.md](architecture.md)
 shows how the classes fit together and the order `run()` checks things in.
 
@@ -16,7 +17,9 @@ The symbols used throughout:
 | $s$ | PWM skip, the smallest PWM that turns the motor | `setPWMSkip()` | 50 |
 | $a$ | position deadband, counts | `setAccuracy()` | 30 |
 | $K_p, K_i, K_d$ | position gains | `setPIDTunings()` | 0.1, 0.2, 0.1 |
-| $n^{*}$, $\hat n$ | target and measured speed, RPM | `setSpeedRPM()`, `getMeasuredSpeedRPM()` | |
+| $n^{*}$, $\hat n$ | target and measured speed, RPM | `setSpeedRPM()`; read by `getMeasuredSpeedRPM()` | |
+| $P_s$ | static PWM, the feedforward's offset | `setFeedforward()` | |
+| $k_v$ | feedforward slope, counts/s per PWM step | `setFeedforward()` | |
 | $\mathrm{CPR}$ | encoder counts per output revolution | `DCMotorTacho` constructor | |
 | $\Delta$ | speed sample interval, ms | `DCMotorTacho` constructor | 50 |
 
@@ -41,10 +44,13 @@ r = \mathrm{clamp}(x,\ x_{\min},\ x_{\max})
 $$
 
 Inside the deadband, $|e| < a$ with $e = r - y$, the motor gets no drive and
-the PID is not computed, so its integral is kept for the next move.
+the PID is not computed, so its integral is kept for the next move. A halt
+(`stop()`, `drive()`, an endstop hold or a stall) clears it: re-arming the
+PID sets its integral to the output, which a halt has zeroed.
 
 The figure reads left to right. Outside the deadband, [PID_v1](https://github.com/br3ttb/Arduino-PID-Library)
-computes once per sample time, $T_s = 50$ ms. Its integral and output are
+computes once per sample time, $T_s = 0.05$ s (50 ms; PID_v1 works in
+seconds). Its integral and output are
 both clamped to $\pm U$, and its derivative acts on the count, not the error,
 so a new target does not kick it:
 
@@ -58,7 +64,8 @@ u_k = \mathrm{sat}_U\left(K_p e_k + I_k - \frac{K_d}{T_s}\left(y_k - y_{k-1}\rig
 $$
 
 $U$ is set when `setMaxPWM()` runs, and at construction with the defaults,
-so it is $255 - 50 = 205$ until `setMaxPWM()` is called.
+so it is $255 - 50 = 205$ until `setMaxPWM()` is called. `setPWMSkip()`
+alone does not change $U$: call it before `setMaxPWM()`.
 
 PWM shaping then turns $u$ into the drive $v$. The skip is added to the
 magnitude, so any nonzero output turns the motor:
@@ -171,9 +178,11 @@ $$
 
 ## Homing
 
-`startHoming(d, pwm, max_travel)`, progressed by `run()`.
+`startHoming(d, pwm, max_travel)`, progressed by `run()`. It returns false,
+and does not start, for $d = 0$ or when nothing could detect the end of
+travel: no endstop on side $d$ and the stall watch off. `stop()` cancels it.
 
-![Flowchart of homing: startHoming() drives at d·p_h; if the endstop on side d is triggered, or the motor has stalled, it brakes, zeroes the encoder and is homed; else if the travel has reached max_travel it brakes, not homed; else it keeps driving.](figures/homing.svg)
+![Flowchart of homing: startHoming() drives at d·p_h; if neither the endstop on side d nor the stall watch is left it brakes, not homed; if the endstop on side d is triggered, or the motor has stalled, it brakes, zeroes the encoder and is homed; else if the travel has reached max_travel it brakes, not homed; else it keeps driving.](figures/homing.svg)
 
 The motor runs at a constant drive toward side $d = \pm 1$:
 
@@ -223,7 +232,7 @@ While latched, `run()` and `drive()` do nothing until `clearStall()`.
 
 ## The motor model
 
-The host tests in `tests/` drive a first-order model of a geared DC motor,
+Two of the host tests in `tests/` drive a first-order model of a geared DC motor,
 `tests/motor_model.h`. It is not a measured motor. It is enough to check the
 loops' logic, not their tuning on real hardware.
 
