@@ -123,7 +123,7 @@ Sets the PID gains. See [tuning.md](tuning.md).
 bool setPWMSkip(uint8_t range)
 ```
 
-Sets the minimum PWM added to the PID output to overcome static friction. Determined experimentally. Returns `false` if `range >= 255`.
+Sets the minimum PWM added to the PID output to overcome static friction. Determined experimentally. Also updates PID output limits accordingly. Returns `false` if `range >= 255`.
 
 #### `setMaxPWM(maxPWM)`
 

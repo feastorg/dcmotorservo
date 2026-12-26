@@ -63,9 +63,8 @@ u_k = \mathrm{sat}_U\left(K_p e_k + I_k - \frac{K_d}{T_s}\left(y_k - y_{k-1}\rig
 \qquad U = P_{\max} - s
 $$
 
-$U$ is set when `setMaxPWM()` runs, and at construction with the defaults,
-so it is $255 - 50 = 205$ until `setMaxPWM()` is called. `setPWMSkip()`
-alone does not change $U$: call it before `setMaxPWM()`.
+$U$ is $255 - 50 = 205$ with the defaults. `setPWMSkip()` and `setMaxPWM()`
+both update it, in either order.
 
 PWM shaping then turns $u$ into the drive $v$. The skip is added to the
 magnitude, so any nonzero output turns the motor:
