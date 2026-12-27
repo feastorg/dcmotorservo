@@ -267,6 +267,7 @@ private:
   bool stallDetected();              // True if the window expired without movement
   void runHoming();                  // Homing branch of run()
   void finishHoming(bool success);   // Halt; zero encoder on success, hold position on failure
+  void updateOutputLimits();         // PID output limits from the skip and maxPWM
   void haltMotor();                  // Brake, suspend the PID, end the drive cycle
   void watchStall(int16_t speed);    // Stall-fault check for a drive of speed
 

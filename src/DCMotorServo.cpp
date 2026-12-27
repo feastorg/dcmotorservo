@@ -50,6 +50,7 @@ bool DCMotorServo::setPWMSkip(uint8_t range)
   if (range < 255)
   {
     _pwm_skip = range;
+    updateOutputLimits();
     return true;
   }
   return false;
@@ -63,6 +64,11 @@ void DCMotorServo::setAccuracy(unsigned int range)
 void DCMotorServo::setMaxPWM(uint8_t maxPWM)
 {
   _maxPWM = maxPWM;
+  updateOutputLimits();
+}
+
+void DCMotorServo::updateOutputLimits()
+{
   myPID->SetOutputLimits(_pwm_skip - _maxPWM, _maxPWM - _pwm_skip); // pwm_skip is added to the output in run()
 }
 

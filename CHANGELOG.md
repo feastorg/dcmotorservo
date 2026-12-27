@@ -19,6 +19,13 @@ reconstructed from the git log.
   committed SVGs by `scripts/build_figures.sh`. CI's `figures` job checks
   that every source has a committed SVG and that the TikZ sources compile.
 
+### Fixed
+
+- `setPWMSkip()` updates the PID's output limits, as `setMaxPWM()` does.
+  They kept the old skip until the next `setMaxPWM()`, so after
+  `setPWMSkip(10)` alone the drive stopped at 215 of 255 and the integral
+  was not reset on a long move (#32).
+
 ## [2.0.1] — 2026-11-07
 
 Checked on hardware: a Slice_DCMT gen2 Nano Every with two motors and
