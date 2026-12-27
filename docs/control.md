@@ -64,7 +64,8 @@ u_k = \mathrm{sat}_U\left(K_p e_k + I_k - \frac{K_d}{T_s}\left(y_k - y_{k-1}\rig
 $$
 
 $U$ is $255 - 50 = 205$ with the defaults. `setPWMSkip()` and `setMaxPWM()`
-both update it, in either order.
+both update it, in either order. If the skip is not below `maxPWM`, the PID
+library ignores the new limits and $U$ keeps its last value.
 
 PWM shaping then turns $u$ into the drive $v$. The skip is added to the
 magnitude, so any nonzero output turns the motor:
